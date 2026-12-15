@@ -56,53 +56,54 @@ const stmt = {
 
 const toTodo = (row) => row && { ...row, done: row.done === 1 };
 
-export function listTodos(date) {
+// 첫 인자 _ctx는 Supabase 저장소(db-supabase.js)와 함수 모양을 맞추기 위한 자리 — SQLite에서는 쓰지 않는다.
+export function listTodos(_ctx, date) {
   const rows = date ? stmt.byDate.all(date) : stmt.all.all();
   return rows.map(toTodo);
 }
 
-export function getTodo(id) {
+export function getTodo(_ctx, id) {
   return toTodo(stmt.get.get(id));
 }
 
-export function createTodo(title, dueDate) {
+export function createTodo(_ctx, title, dueDate) {
   const { lastInsertRowid } = stmt.insert.run(title, dueDate);
-  return getTodo(lastInsertRowid);
+  return getTodo(null, lastInsertRowid);
 }
 
-export function updateTodo(id, { done, dueDate }) {
+export function updateTodo(_ctx, id, { done, dueDate }) {
   if (done !== undefined) stmt.setDone.run(done ? 1 : 0, id);
   if (dueDate !== undefined) stmt.setDue.run(dueDate, id);
-  return getTodo(id);
+  return getTodo(null, id);
 }
 
-export function deleteTodo(id) {
+export function deleteTodo(_ctx, id) {
   return stmt.remove.run(id).changes > 0;
 }
 
 // ---- 반복 일정 ----
-export function listRoutines() {
+export function listRoutines(_ctx) {
   return stmt.routinesAll.all();
 }
 
-export function getRoutine(id) {
+export function getRoutine(_ctx, id) {
   return stmt.routineGet.get(id);
 }
 
-export function createRoutine(title, days, startDate) {
+export function createRoutine(_ctx, title, days, startDate) {
   const { lastInsertRowid } = stmt.routineInsert.run(title, days, startDate);
-  return getRoutine(lastInsertRowid);
+  return getRoutine(null, lastInsertRowid);
 }
 
-export function deleteRoutine(id) {
+export function deleteRoutine(_ctx, id) {
   return stmt.routineRemove.run(id).changes > 0;
 }
 
-export function listChecks(from, to) {
+export function listChecks(_ctx, from, to) {
   return stmt.checksInRange.all(from, to);
 }
 
-export function setCheck(routineId, date, done) {
+export function setCheck(_ctx, routineId, date, done) {
   if (done) stmt.checkAdd.run(routineId, date);
   else stmt.checkRemove.run(routineId, date);
 }

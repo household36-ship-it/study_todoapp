@@ -48,8 +48,78 @@ async function api(method, url, body) {
   });
   if (res.status === 204) return null;
   const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && !url.startsWith('/api/auth/')) {
+    showAuth('로그인이 필요합니다. 다시 로그인해 주세요.');
+    throw new Error('로그인이 필요합니다.');
+  }
   if (!res.ok) throw new Error(data.error || '요청에 실패했습니다.');
   return data;
+}
+
+// ---- 로그인 (Supabase 모드) ----
+// 토큰은 서버가 httpOnly 쿠키로 관리한다. 화면 코드는 토큰을 직접 보지도 저장하지도 않는다.
+function showAuth(message = '') {
+  $('#app').hidden = true;
+  $('#userbar').hidden = true;
+  $('#auth').hidden = false;
+  $('#auth-msg').textContent = message;
+  $('#auth-email').focus();
+}
+
+function showApp(user) {
+  $('#auth').hidden = true;
+  $('#app').hidden = false;
+  $('#userbar').hidden = !user;
+  if (user) $('#user-email').textContent = user.email;
+}
+
+let authMode = 'login';
+document.querySelectorAll('#auth-form button[type="submit"]').forEach((b) => {
+  b.addEventListener('click', () => { authMode = b.dataset.mode; });
+});
+$('#auth-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = $('#auth-email').value.trim();
+  const password = $('#auth-password').value;
+  const msg = $('#auth-msg');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = '이메일 형식을 확인해 주세요.'; return; }
+  if (password.length < 6) { msg.textContent = '비밀번호는 6자 이상이어야 합니다.'; return; }
+  msg.textContent = authMode === 'signup' ? '가입하는 중...' : '로그인하는 중...';
+  try {
+    const data = await api('POST', `/api/auth/${authMode}`, { email, password });
+    if (data?.message) { msg.textContent = data.message; return; } // 이메일 확인이 필요한 경우
+    $('#auth-password').value = '';
+    showApp(data.user);
+    load();
+  } catch (err) {
+    msg.textContent = err.message;
+  }
+});
+
+$('#logout').addEventListener('click', async () => {
+  await api('POST', '/api/auth/logout').catch(() => {});
+  todos = [];
+  routines = [];
+  checks = new Set();
+  daysBox.innerHTML = '';
+  showAuth('로그아웃했습니다.');
+});
+
+// 처음 열 때: 저장 위치와 로그인 상태 확인
+async function start() {
+  let me;
+  try {
+    me = await api('GET', '/api/auth/me');
+  } catch (e) {
+    showApp(null);
+    $('#summary').textContent = location.protocol === 'file:'
+      ? '파일로 열면 동작하지 않습니다. 서버를 켜고(npm start) 브라우저에서 http://localhost:3000 을 여세요.'
+      : `서버에 연결하지 못했습니다. 서버가 켜져 있는지 확인하세요. (${e.message})`;
+    return;
+  }
+  if (me.authRequired && !me.user) return showAuth();
+  showApp(me.user);
+  load();
 }
 
 async function load(focusKey) {
@@ -62,7 +132,10 @@ async function load(focusKey) {
     routines = r.routines;
     checks = new Set(r.checks.map((c) => `${c.routine_id}|${c.date}`));
   } catch (e) {
-    $('#summary').textContent = e.message;
+    // index.html을 파일로 직접 열면(file://) 백엔드가 없어서 요청이 실패한다
+    $('#summary').textContent = location.protocol === 'file:'
+      ? '파일로 열면 동작하지 않습니다. 서버를 켜고(npm start) 브라우저에서 http://localhost:3000 을 여세요.'
+      : `서버에 연결하지 못했습니다. 서버가 켜져 있는지 확인하세요. (${e.message})`;
     return;
   }
   render();
@@ -469,4 +542,4 @@ $('#jump-date').addEventListener('change', (e) => {
 
 renderHero();
 setInterval(renderHero, 30_000);
-load();
+start();

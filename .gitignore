@@ -13,3 +13,9 @@ todo.db-*
 *.db-journal
 *.db-wal
 *.db-shm
+
+# 키를 메모해 둔 파일 등 (실수로 커밋 방지)
+*key*.txt
+*secret*
+# 예전 PRD 초안
+\# Todo 앱 PRD.md

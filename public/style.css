@@ -50,6 +50,39 @@ main {
 }
 .now { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
 
+/* ---- 로그인 ---- */
+.userbar { display: flex; gap: 10px; align-items: center; margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+.userbar[hidden] { display: none; }
+.userbar button { font: inherit; padding: 0; border: none; background: none; color: var(--accent); cursor: pointer; }
+.auth { border-top: 1px solid var(--line); margin-top: 18px; padding: 24px 40px 28px; }
+.auth[hidden], #app[hidden] { display: none; }
+.auth h2 { margin: 0; font-size: 30px; font-weight: 800; line-height: 1; }
+.auth-hint { margin: 8px 0 18px; font-size: 13px; color: var(--muted); }
+.auth form { display: flex; flex-direction: column; gap: 12px; }
+.auth input {
+  font: inherit;
+  color: var(--text);
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  padding: 6px 0;
+  outline: none;
+}
+.auth input:focus { border-bottom-color: var(--accent); }
+.auth-actions { display: flex; gap: 10px; margin-top: 6px; }
+.auth-actions button {
+  font: inherit;
+  font-weight: 500;
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+}
+.auth-actions .secondary { background: none; color: var(--accent); }
+.auth-msg { min-height: 1.2em; margin: 0; font-size: 13px; color: var(--muted); }
+
 /* ---- 주 이동 ---- */
 .week-nav {
   display: flex;

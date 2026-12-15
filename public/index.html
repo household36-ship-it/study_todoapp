@@ -14,8 +14,28 @@
     <header class="hero">
       <h1 id="weekday">TODAY</h1>
       <p id="now" class="now"></p>
+      <p id="userbar" class="userbar" hidden>
+        <span id="user-email"></span>
+        <button type="button" id="logout">로그아웃</button>
+      </p>
     </header>
 
+    <!-- Supabase 모드에서 로그인하지 않았을 때 -->
+    <section id="auth" class="auth" hidden>
+      <h2>LOG IN</h2>
+      <p class="auth-hint">할 일은 로그인한 계정별로 따로 저장됩니다.</p>
+      <form id="auth-form" novalidate>
+        <input id="auth-email" type="email" placeholder="이메일" autocomplete="username">
+        <input id="auth-password" type="password" placeholder="비밀번호 (6자 이상)" autocomplete="current-password">
+        <div class="auth-actions">
+          <button type="submit" data-mode="login">로그인</button>
+          <button type="submit" data-mode="signup" class="secondary">회원가입</button>
+        </div>
+        <p id="auth-msg" class="auth-msg" role="alert"></p>
+      </form>
+    </section>
+
+    <div id="app" hidden>
     <nav class="week-nav" aria-label="주 이동">
       <button type="button" id="prev-week" aria-label="이전 주">‹</button>
       <span id="week-range" class="range"></span>
@@ -29,6 +49,7 @@
     <p id="summary" class="summary"></p>
 
     <div id="days"></div>
+    </div>
   </main>
   <script src="app.js"></script>
 </body>
