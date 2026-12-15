@@ -37,19 +37,79 @@
 
 ## 실행 방법
 
-1. 의존성 설치
+이 앱은 인터넷에 배포하지 않았습니다. 저장소를 내려받아 **자기 컴퓨터에서** 실행합니다.
+
+### 준비물
+
+- **Node.js 22.13 이상** (24 LTS 권장). Node에 들어 있는 SQLite(`node:sqlite`)를 쓰므로 그보다 낮은 버전에서는 실행되지 않습니다. `node -v`로 확인하세요.
+- Git (없으면 GitHub 페이지의 **Code → Download ZIP**으로 받아 압축을 풀어도 됩니다)
+
+### 1. 내려받기
+
+```
+git clone https://github.com/household36-ship-it/study_todoapp.git
+cd study_todoapp
+```
+
+### 2. 패키지 설치
+
+```
+npm install
+```
+
+### 3-A. 로컬(SQLite)로 실행 — 가장 간단
+
+프로젝트 폴더에 `.env` 파일을 만들고 아래 한 줄만 적습니다.
+
+```
+STORAGE=sqlite
+```
+
+PowerShell에서는 이렇게 만들 수 있습니다.
+
+```
+Set-Content .env "STORAGE=sqlite" -Encoding utf8
+```
+
+로그인 없이 바로 쓸 수 있고, 할 일은 폴더 안의 `todo.db` 파일에 저장됩니다.
+
+### 3-B. Supabase로 실행 — 자기 Supabase 프로젝트 필요
+
+이 저장소에는 접속 키가 들어 있지 않습니다(키는 `.env`에만 두고 Git에서 뺐습니다). 그래서 각자 Supabase 프로젝트를 만들어 연결합니다.
+
+1. [supabase.com](https://supabase.com)에서 새 프로젝트를 만듭니다.
+2. 대시보드 **SQL Editor**에서 [supabase/schema.sql](supabase/schema.sql) 내용을 붙여 넣고 실행합니다. 표 3개와 RLS 정책이 만들어집니다.
+3. `.env.example`을 복사해 `.env`로 저장하고 값을 채웁니다.
    ```
-   npm install
+   STORAGE=supabase
+   SUPABASE_URL=https://<프로젝트ID>.supabase.co
+   SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
    ```
-2. 설정 파일 만들기: `.env.example`을 복사해 `.env`로 저장합니다.
-   - 로컬로 실행: `STORAGE=sqlite` (Supabase 값 필요 없음)
-   - Supabase로 실행: `STORAGE=supabase`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` 입력
-3. (Supabase만) 대시보드 SQL Editor에서 [supabase/schema.sql](supabase/schema.sql) 실행
-4. 서버 실행 후 브라우저에서 http://localhost:3000 열기
-   ```
-   npm start
-   ```
-   ※ `public/index.html`을 파일로 직접 열면 동작하지 않습니다.
+   - URL과 키는 대시보드 **Project Settings → API Keys**에 있습니다.
+   - **publishable 키**만 넣으세요. secret(service_role) 키를 넣으면 RLS를 건너뛰므로 서버가 시작을 거부합니다.
+4. (선택) 가입할 때 이메일 인증을 건너뛰려면 **Authentication → Sign In / Providers**에서 Confirm email을 끕니다.
+
+### 4. 서버 실행
+
+```
+npm start
+```
+
+터미널에 `저장 위치: sqlite`(또는 `supabase`)가 보이면 브라우저에서 **http://localhost:3000** 을 엽니다.
+Supabase 모드에서는 회원가입 후 로그인하면 됩니다.
+
+- `public/index.html`을 파일로 직접 열면 동작하지 않습니다. 반드시 위 주소로 여세요.
+- 터미널 창을 닫으면 서버도 꺼집니다. 다시 쓰려면 `npm start`를 실행하세요.
+
+### (선택) RLS 확인 스크립트
+
+Supabase 모드에서 계정 2개(A, B)를 만들고 A로 할 일을 하나 이상 추가한 뒤, 서버를 켠 상태에서 다른 터미널로 실행합니다.
+
+```
+node scripts/rls-check.mjs
+```
+
+A·B 이메일과 비밀번호를 물어본 뒤, B가 A의 할 일을 조회·수정·삭제할 수 없는지 앱 API와 DB 양쪽에서 시험합니다.
 
 ## 보안에서 지킨 것
 
