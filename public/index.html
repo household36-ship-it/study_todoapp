@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Todo 앱</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <h1 id="weekday">TODAY</h1>
+      <p id="now" class="now"></p>
+    </header>
+
+    <nav class="week-nav" aria-label="주 이동">
+      <button type="button" id="prev-week" aria-label="이전 주">‹</button>
+      <span id="week-range" class="range"></span>
+      <button type="button" id="next-week" aria-label="다음 주">›</button>
+      <button type="button" id="this-week" class="link">이번 주</button>
+      <label class="pick" title="특정 날짜로 이동">
+        날짜
+        <input id="jump-date" type="date">
+      </label>
+    </nav>
+    <p id="summary" class="summary"></p>
+
+    <div id="days"></div>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

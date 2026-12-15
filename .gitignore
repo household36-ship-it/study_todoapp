@@ -1,0 +1,15 @@
+# 의존성
+node_modules/
+
+# 비밀값 (접속 키 등)
+.env
+.env.*
+!.env.example
+
+# 로컬 DB 파일과 보조 파일
+todo.db
+todo.db-*
+*.db
+*.db-journal
+*.db-wal
+*.db-shm

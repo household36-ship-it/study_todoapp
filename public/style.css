@@ -1,0 +1,213 @@
+:root {
+  --bg: #e4e4e2;
+  --card: #e9e9e7;
+  --text: #3d3d3d;
+  --muted: #8a8a86;
+  --line: #b9b9b5;
+  --accent: #e2591f;   /* 오렌지: 완료 체크, 활성 필터 */
+  --danger: #d32f2f;   /* 빨강: 마감 지난 할 일 */
+  --input-bg: transparent;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #2b2b2b;
+    --card: #3a3a3a;
+    --text: #e6e6e4;
+    --muted: #9a9a96;
+    --line: #555552;
+    --danger: #ff6b5e;
+  }
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Barlow", system-ui, "Malgun Gothic", sans-serif;
+  font-size: 15px;
+}
+main {
+  max-width: 440px;
+  margin: 32px auto;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 36px;
+  overflow: hidden;
+  padding-bottom: 8px;
+}
+
+/* ---- 상단: 큰 요일 제목 ---- */
+.hero { padding: 48px 40px 8px; }
+.hero h1 {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  line-height: 1.05;
+}
+.now { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
+
+/* ---- 주 이동 ---- */
+.week-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 40px 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.week-nav button, .pick {
+  font: inherit;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.week-nav button[aria-label] { font-size: 20px; line-height: 1; padding: 0 2px; }
+.week-nav button:hover { color: var(--text); }
+.week-nav .range { color: var(--text); font-weight: 500; min-width: 92px; text-align: center; }
+.week-nav .link { color: var(--accent); }
+.week-nav .link[hidden] { display: none; }
+.pick { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.summary { margin: 6px 40px 14px; font-size: 12px; color: var(--muted); }
+
+input[type="date"] {
+  font: inherit;
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--input-bg);
+  border: none;
+  padding: 0;
+  color-scheme: light dark;
+}
+
+/* ---- 할 일 추가: 밑줄만 있는 입력 (요일 칸 안) ---- */
+.add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.add input[type="text"] {
+  flex: 1;
+  font: inherit;
+  color: var(--text);
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 4px 0;
+}
+.add input[type="text"]::placeholder { color: var(--muted); }
+.add button {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--accent);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px 0;
+}
+.add .error { flex-basis: 100%; margin: 0; color: var(--danger); font-size: 12px; }
+.add .error:empty { display: none; }
+
+/* ---- 요일 칸: 줄로 나뉜 큰 제목, 누르면 펼침 ---- */
+.day { border-top: 1px solid var(--line); }
+.day-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  padding: 24px 40px;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.day-head:hover { background: rgba(127, 127, 127, 0.06); }
+.day-head h2 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 1;
+}
+.day-head .date { font-size: 13px; color: var(--muted); }
+.day-head .count { margin-left: auto; font-size: 13px; color: var(--muted); }
+.day.today .day-head .date { color: var(--accent); }
+.day.past .day-head h2 { color: var(--danger); }
+.day.open .day-head { padding-bottom: 12px; }
+.day-body { padding: 0 40px 22px; }
+
+ul { list-style: none; margin: 0; padding: 0; }
+li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+  font-size: 15px;
+}
+li input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+li .title { flex: 1; word-break: break-all; }
+li input[type="date"] { opacity: 0; width: 18px; transition: opacity .15s; }
+li:hover input[type="date"], li input[type="date"]:focus { opacity: 1; width: auto; }
+li .delete {
+  font: inherit;
+  font-size: 12px;
+  color: var(--muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity .15s;
+}
+li:hover .delete, li .delete:focus { opacity: 1; }
+li .delete:hover { color: var(--danger); }
+
+/* ---- 반복 일정 ---- */
+li .icon { width: 14px; text-align: center; color: var(--accent); font-size: 13px; }
+li.routine input[type="checkbox"]:disabled { cursor: not-allowed; opacity: .45; }
+li .when { font-size: 12px; color: var(--muted); }
+.routine-box li .delete { opacity: 1; }
+.chips { display: flex; gap: 6px; flex-basis: 100%; }
+.chip {
+  font: inherit;
+  font-size: 12px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* 완료: 오렌지 취소선 */
+li.done .title { color: var(--accent); text-decoration: line-through; }
+
+/* 마감이 지난 미완료 할 일 = 빨간색 (PRD 기능 1) */
+li.overdue .title { color: var(--danger); font-weight: 500; }
+.badge { font-size: 11px; color: var(--danger); }
+
+li.empty { color: var(--muted); font-size: 14px; }
+
+/* 터치 기기에서는 날짜·삭제를 항상 보이게 */
+@media (hover: none) {
+  li input[type="date"], li .delete { opacity: 1; width: auto; }
+}
