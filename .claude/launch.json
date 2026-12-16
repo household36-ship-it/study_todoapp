@@ -6,6 +6,13 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["start"],
       "port": 3000
+    },
+    {
+      "name": "todo-app-render",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["start"],
+      "env": { "PORT": "10000", "NODE_ENV": "production", "TZ": "Asia/Seoul" },
+      "port": 10000
     }
   ]
 }

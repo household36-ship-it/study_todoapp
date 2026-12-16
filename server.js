@@ -1,6 +1,7 @@
 // 백엔드: 화면(public/)을 내보내고, /api 요청을 받아 DB를 읽고 쓴다.
 // 화면은 DB에 직접 접근하지 않고 이 API에만 요청한다.
 // 저장 위치는 .env의 STORAGE로 고른다: sqlite(로컬 todo.db) | supabase(클라우드 + 로그인 + RLS)
+import path from 'node:path';
 import express from 'express';
 
 // .env 읽기 (Node 내장 기능, 파일이 없으면 건너뜀)
@@ -11,7 +12,8 @@ try {
 }
 
 const STORAGE = (process.env.STORAGE || 'sqlite').trim().toLowerCase();
-const PORT = process.env.PORT || 3000;
+const PORT = Number(process.env.PORT) || 3000; // Render는 PORT를 정해 준다
+const HOST = process.env.HOST || '0.0.0.0'; // 컨테이너 밖에서 들어오는 요청도 받기
 const SUPABASE_URL = process.env.SUPABASE_URL?.trim();
 const SUPABASE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY?.trim();
 
@@ -43,8 +45,10 @@ const store = STORAGE === 'supabase' ? await import('./db-supabase.js') : await 
 const { createClient } = STORAGE === 'supabase' ? await import('@supabase/supabase-js') : {};
 
 const app = express();
+app.set('trust proxy', 1); // Render는 앞단 프록시가 HTTPS를 처리한다 → req.secure가 맞게 나오도록
 app.use(express.json());
-app.use(express.static('public'));
+// 화면 파일: 실행 위치와 상관없이 이 파일 옆의 public/을 내보낸다
+app.use(express.static(path.join(import.meta.dirname, 'public')));
 
 // ================= 로그인 (Supabase 모드에서만) =================
 // 로그인 상태(토큰)는 JavaScript가 읽지 못하는 httpOnly 쿠키에 담는다 (노트북 IV장 2절 선택 읽기).
@@ -52,7 +56,8 @@ app.use(express.static('public'));
 
 const ACCESS = 'sb_access';
 const REFRESH = 'sb_refresh';
-const cookieOpts = { httpOnly: true, sameSite: 'lax', secure: false, path: '/' }; // localhost라 secure=false
+// HTTPS(배포)에서는 secure 쿠키, http://localhost에서는 secure 없이
+const cookieOpts = (res) => ({ httpOnly: true, sameSite: 'lax', secure: res.req.secure, path: '/' });
 
 const authClient = () =>
   createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -74,13 +79,13 @@ function readCookies(req) {
 }
 
 function saveSession(res, session) {
-  res.cookie(ACCESS, session.access_token, { ...cookieOpts, maxAge: 7 * 24 * 3600 * 1000 });
-  res.cookie(REFRESH, session.refresh_token, { ...cookieOpts, maxAge: 30 * 24 * 3600 * 1000 });
+  res.cookie(ACCESS, session.access_token, { ...cookieOpts(res), maxAge: 7 * 24 * 3600 * 1000 });
+  res.cookie(REFRESH, session.refresh_token, { ...cookieOpts(res), maxAge: 30 * 24 * 3600 * 1000 });
 }
 
 function clearSession(res) {
-  res.clearCookie(ACCESS, cookieOpts);
-  res.clearCookie(REFRESH, cookieOpts);
+  res.clearCookie(ACCESS, cookieOpts(res));
+  res.clearCookie(REFRESH, cookieOpts(res));
 }
 
 // 쿠키의 토큰을 Supabase에 확인받고, 만료됐으면 refresh 토큰으로 갱신한다
@@ -329,6 +334,6 @@ app.use((err, req, res, _next) => {
   res.status(500).json({ error: err.message || '서버 오류가 발생했습니다.' });
 });
 
-app.listen(PORT, () => {
-  console.log(`Todo 앱 실행 중: http://localhost:${PORT}  (저장 위치: ${STORAGE})`);
+app.listen(PORT, HOST, () => {
+  console.log(`Todo 앱 실행 중: ${HOST}:${PORT}  (내 컴퓨터에서는 http://localhost:${PORT}, 저장 위치: ${STORAGE})`);
 });
